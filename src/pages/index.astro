@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import StrataMark from '@/components/StrataMark.astro';
+
+const fouilles = (await getCollection('fouilles'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+---
+
+<BaseLayout>
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">IA générative · pédagogie · code</p>
+        <h1>Comprendre les LLM couche par couche.</h1>
+        <p class="lede">
+          Le Stratigraphe est un carnet d'exploration sur les modèles de langage,
+          les workflows développeurs augmentés par l'IA et les outils qui rendent les équipes plus autonomes.
+        </p>
+        <StrataMark label="strates de savoir" />
+      </div>
+    </section>
+
+    <section class="panel-grid" aria-label="Structure éditoriale">
+      <article class="panel">
+        <span class="badge">Fouilles</span>
+        <h3>Fragments publiés tôt</h3>
+        <p>Notes courtes, intuitions, retours d'expérience et apprentissages en cours.</p>
+      </article>
+      <article class="panel">
+        <span class="badge">Capsules</span>
+        <h3>Artefacts restaurés</h3>
+        <p>Articles pédagogiques structurés par prérequis, objectifs, acquis et manipulations.</p>
+      </article>
+      <article class="panel">
+        <span class="badge">Expéditions</span>
+        <h3>Parcours recomposés</h3>
+        <p>Suites de capsules qui forment des chemins d'apprentissage cohérents.</p>
+      </article>
+    </section>
+
+    <section>
+      <p class="eyebrow">Dernières fouilles</p>
+      <div class="card-list">
+        {fouilles.map((entry) => (
+          <article class="card">
+            <p class="meta">{entry.data.date.toLocaleDateString('fr-FR')} · {entry.data.status}</p>
+            <h2><a href={`/fouilles/${entry.id}/`}>{entry.data.title}</a></h2>
+            <p>{entry.data.summary}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  </main>
+</BaseLayout>

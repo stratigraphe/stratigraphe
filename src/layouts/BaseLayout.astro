@@ -1,0 +1,42 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Le Stratigraphe',
+  description = 'Comprendre les LLM couche par couche.',
+} = Astro.props;
+
+const pageTitle = title === 'Le Stratigraphe' ? title : `${title} · Le Stratigraphe`;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="brand" href="/">Le Stratigraphe</a>
+        <nav class="nav" aria-label="Navigation principale">
+          <a href="/fouilles/">Fouilles</a>
+          <a href="/capsules/">Capsules</a>
+          <a href="/expeditions/">Expéditions</a>
+          <a href="/a-propos/">À propos</a>
+        </nav>
+      </header>
+      <slot />
+      <footer class="footer">
+        <p>Comprendre les LLM couche par couche — par Karim Dridi.</p>
+      </footer>
+    </div>
+  </body>
+</html>

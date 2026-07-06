@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const entries = (await getCollection('fouilles'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title="Fouilles" description="Notes courtes et strates d'apprentissage du Stratigraphe.">
+  <main class="article">
+    <header class="article-header">
+      <p class="eyebrow">Fragments</p>
+      <h1 class="article-title">Fouilles</h1>
+      <p class="lede">Notes courtes, apprentissages en public, fragments encore couverts de terre.</p>
+    </header>
+
+    <div class="card-list">
+      {entries.map((entry) => (
+        <article class="card">
+          <p class="meta">{entry.data.date.toLocaleDateString('fr-FR')} · {entry.data.status}</p>
+          <h2><a href={`/fouilles/${entry.id}/`}>{entry.data.title}</a></h2>
+          <p>{entry.data.summary}</p>
+        </article>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

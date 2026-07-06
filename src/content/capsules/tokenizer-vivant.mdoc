@@ -1,0 +1,34 @@
+---
+title: "Le tokenizer vivant"
+date: 2026-07-06
+status: en-restauration
+summary: "Comprendre comment un texte devient une suite de tokens manipulables par un modèle."
+prerequisites:
+  - texte
+  - unicode
+objectives:
+  - Observer la fragmentation d'un texte en tokens.
+  - Comprendre pourquoi deux mots de longueur comparable peuvent coûter un nombre de tokens différent.
+  - Relier tokenisation, coût et fenêtre de contexte.
+outcomes:
+  - Lire une sortie de tokenizer.
+  - Estimer qualitativement le coût d'un prompt.
+  - Expliquer pourquoi la tokenisation n'est pas une simple découpe en mots.
+concepts:
+  - tokenisation
+  - BPE
+  - contexte
+---
+
+Cette capsule servira de premier artefact interactif du site.
+
+L'objectif n'est pas encore d'implémenter un tokenizer complet dans cette page, mais de fixer le contrat pédagogique de la capsule.
+
+À terme, le lecteur pourra écrire une phrase en français et voir immédiatement :
+
+- les fragments produits ;
+- leur coût en tokens ;
+- les zones inattendues ;
+- l'effet d'une reformulation.
+
+Cette capsule deviendra probablement la première pièce restaurée de l'expédition **Le texte devient nombre**.

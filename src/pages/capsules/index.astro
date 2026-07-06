@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const entries = (await getCollection('capsules'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title="Capsules" description="Capsules pédagogiques du Stratigraphe.">
+  <main class="article">
+    <header class="article-header">
+      <p class="eyebrow">Artefacts restaurés</p>
+      <h1 class="article-title">Capsules</h1>
+      <p class="lede">Articles structurés par prérequis, objectifs, acquis et artefacts interactifs.</p>
+    </header>
+
+    <div class="card-list">
+      {entries.map((entry) => (
+        <article class="card">
+          <p class="meta">{entry.data.date.toLocaleDateString('fr-FR')} · {entry.data.status}</p>
+          <h2><a href={`/capsules/${entry.id}/`}>{entry.data.title}</a></h2>
+          <p>{entry.data.summary}</p>
+        </article>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

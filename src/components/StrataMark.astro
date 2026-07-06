@@ -1,0 +1,24 @@
+---
+interface Props {
+  label?: string;
+}
+const { label = 'strate' } = Astro.props;
+---
+
+<svg class="strata-mark" viewBox="0 0 320 120" role="img" aria-label={label}>
+  <path d="M8 24 C 55 8, 91 42, 143 24 S 236 5, 312 28" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="2" />
+  <path d="M4 56 C 62 40, 92 73, 151 55 S 235 38, 316 62" fill="none" stroke="currentColor" stroke-opacity=".38" stroke-width="2" />
+  <path d="M8 88 C 70 74, 107 104, 162 86 S 247 72, 312 94" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2" />
+  <circle cx="92" cy="54" r="5" fill="currentColor" opacity=".5" />
+  <circle cx="218" cy="40" r="3" fill="currentColor" opacity=".35" />
+  <circle cx="253" cy="84" r="4" fill="currentColor" opacity=".45" />
+</svg>
+
+<style>
+  .strata-mark {
+    display: block;
+    width: min(24rem, 100%);
+    color: var(--verdigris);
+    margin: 2rem 0;
+  }
+</style>

@@ -1,0 +1,201 @@
+:root {
+  color-scheme: light;
+  --stone-0: #ece8dc;
+  --stone-1: #e4dfcf;
+  --stone-2: #c9c6b6;
+  --ink: #2e2c25;
+  --muted: #6d6a5f;
+  --moss: #8e9b87;
+  --verdigris: #4e7a6a;
+  --bronze: #a87b3f;
+  --night: #161813;
+  --night-2: #252a22;
+  --mist: #d9d5c4;
+  --max: 72rem;
+  --reading: 42rem;
+  --radius: 1.4rem;
+  --shadow: 0 1.5rem 5rem rgb(22 24 19 / 14%);
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  background: var(--stone-0);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+html {
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 15% 8%, rgb(78 122 106 / 18%), transparent 28rem),
+    radial-gradient(circle at 85% 0%, rgb(168 123 63 / 14%), transparent 24rem),
+    var(--stone-0);
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .42;
+  background-image:
+    linear-gradient(115deg, transparent 0 44%, rgb(46 44 37 / 4%) 45% 46%, transparent 47% 100%),
+    repeating-linear-gradient(0deg, rgb(46 44 37 / 3%) 0 1px, transparent 1px 7px);
+  mix-blend-mode: multiply;
+}
+
+a { color: var(--verdigris); text-decoration-thickness: .08em; text-underline-offset: .18em; }
+a:hover { color: var(--bronze); }
+
+h1, h2, h3 {
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  margin: 0 0 1rem;
+}
+
+h1 { font-size: clamp(3rem, 8vw, 7rem); }
+h2 { font-size: clamp(2rem, 4vw, 3.4rem); margin-top: 4rem; }
+h3 { font-size: 1.45rem; margin-top: 2.5rem; }
+
+p { margin: 0 0 1.25rem; }
+
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+pre {
+  overflow: auto;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--night);
+  color: var(--mist);
+}
+
+.site-shell {
+  width: min(calc(100% - 2rem), var(--max));
+  margin: 0 auto;
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.25rem 0;
+}
+
+.brand {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  font-size: .88rem;
+}
+
+.nav {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: .92rem;
+}
+
+.nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav a:hover { color: var(--ink); }
+
+.hero {
+  min-height: 68vh;
+  display: grid;
+  align-items: center;
+  padding: 5rem 0 4rem;
+}
+
+.eyebrow {
+  color: var(--verdigris);
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  font-size: .78rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.lede {
+  max-width: 46rem;
+  font-size: clamp(1.25rem, 2.4vw, 1.8rem);
+  color: #4f4b41;
+}
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 3rem 0;
+}
+
+.panel, .card {
+  border: 1px solid rgb(46 44 37 / 14%);
+  border-radius: var(--radius);
+  background: rgb(236 232 220 / 76%);
+  box-shadow: var(--shadow);
+  padding: 1.35rem;
+  backdrop-filter: blur(12px);
+}
+
+.panel h3, .card h2, .card h3 { margin-top: 0; }
+
+.card-list {
+  display: grid;
+  gap: 1rem;
+  margin: 2rem 0 5rem;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: .92rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgb(78 122 106 / 30%);
+  background: rgb(78 122 106 / 10%);
+  color: var(--verdigris);
+  border-radius: 999px;
+  padding: .2rem .65rem;
+  font-size: .78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.article {
+  max-width: var(--reading);
+  padding: 5rem 0;
+}
+
+.article-header { margin-bottom: 3rem; }
+.article-title { font-size: clamp(2.5rem, 7vw, 5rem); }
+.article-content h2 { font-size: 2rem; }
+.article-content ul { padding-left: 1.2rem; }
+
+.footer {
+  border-top: 1px solid rgb(46 44 37 / 12%);
+  color: var(--muted);
+  padding: 2rem 0 4rem;
+  font-size: .92rem;
+}
+
+@media (max-width: 760px) {
+  .panel-grid { grid-template-columns: 1fr; }
+  .site-header { align-items: flex-start; flex-direction: column; }
+}
