@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import SentimentPipelineFouille from '@/components/SentimentPipelineFouille.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('fouilles');
@@ -12,18 +13,32 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
+const isPipelineFouille = entry.id === 'deplier-un-pipeline-transformers';
 ---
 
 <BaseLayout title={entry.data.title} description={entry.data.summary}>
-  <main class="article">
+  <main class={isPipelineFouille ? 'article article--wide' : 'article'}>
     <header class="article-header">
       <p class="eyebrow">Fouille</p>
       <h1 class="article-title">{entry.data.title}</h1>
       <p class="meta">{entry.data.date.toLocaleDateString('fr-FR')} · {entry.data.status}</p>
       <p>{entry.data.summary}</p>
     </header>
-    <article class="article-content">
-      <Content />
-    </article>
+    {isPipelineFouille ? <SentimentPipelineFouille /> : (
+      <article class="article-content">
+        <Content />
+      </article>
+    )}
   </main>
 </BaseLayout>
+
+<style>
+  .article--wide {
+    max-width: min(100%, 68rem);
+  }
+
+  .article--wide .article-header,
+  .article--wide .article-content {
+    max-width: var(--reading);
+  }
+</style>

@@ -1,0 +1,856 @@
+---
+const initialSentences = [
+  "I've been waiting for a HuggingFace course my whole life.",
+  'I hate this so much!',
+]
+
+const checkpointOptions = [
+  {
+    label: 'DistilBERT SST-2 — sentiment anglais · 2 classes',
+    value: 'Xenova/distilbert-base-uncased-finetuned-sst-2-english',
+  },
+  {
+    label: 'Twitter RoBERTa — sentiment tweets · 3 classes',
+    value: 'Xenova/twitter-roberta-base-sentiment-latest',
+  },
+  {
+    label: 'BERT multilingual — avis · 5 classes',
+    value: 'Xenova/bert-base-multilingual-uncased-sentiment',
+  },
+]
+---
+
+<section
+  class="pipeline-fouille"
+  data-sentiment-pipeline
+  data-initial-sentences={JSON.stringify(initialSentences)}
+>
+  <div class="pipeline-main" aria-live="polite">
+    <p class="eyebrow">Pipeline Transformers</p>
+    <h2>Ce que fait vraiment un pipeline d'analyse de sentiments.</h2>
+    <p>
+      Un pipeline de classification donne une réponse en une seule ligne de code. Cette fouille
+      déplie les étapes cachées : choisir un checkpoint, charger le tokenizer, transformer le texte
+      en nombres, faire passer ces nombres dans le modèle, puis convertir les scores bruts en
+      probabilités lisibles.
+    </p>
+
+    <section class="pipeline-step">
+      <h3>1. Les phrases d'entrée</h3>
+      <p>
+        Le point de départ est une liste de phrases. Elles sont encore du texte brut : le modèle ne
+        peut pas les lire directement. Toute la suite du pipeline consiste à leur donner une forme
+        numérique exploitable.
+      </p>
+      <pre class="code-slab"><code data-code-sentences></code></pre>
+    </section>
+
+    <section class="pipeline-step">
+      <h3>2. Le tokenizer prépare les tenseurs</h3>
+      <p>
+        Le tokenizer découpe chaque phrase en tokens, remplace ces tokens par des identifiants
+        numériques, puis ajoute les informations nécessaires au modèle. Le padding aligne les phrases
+        sur une même longueur ; le masque d'attention indique quels emplacements correspondent à du
+        vrai texte et lesquels doivent être ignorés.
+      </p>
+      <pre class="code-slab"><code>tokenizer = AutoTokenizer.from_pretrained(checkpoint)
+inputs = tokenizer(sentences, padding=True, truncation=True, return_tensors="pt")
+
+print(inputs.input_ids)
+print(inputs.attention_mask)</code></pre>
+      <div class="output-grid">
+        <article class="output-panel">
+          <h4>Tokens</h4>
+          <div data-output-tokens class="token-lines muted-output">En attente d'exécution.</div>
+        </article>
+        <article class="output-panel">
+          <h4>input_ids</h4>
+          <pre><code data-output-ids>[]</code></pre>
+        </article>
+        <article class="output-panel">
+          <h4>attention_mask</h4>
+          <pre><code data-output-attention>[]</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="pipeline-step">
+      <h3>3. Le modèle produit des logits</h3>
+      <p>
+        Le modèle reçoit les tenseurs préparés par le tokenizer. Sa tête de classification produit
+        une ligne de scores par phrase : un score par étiquette possible. Ces scores s'appellent des
+        logits. Ils indiquent la préférence du modèle, mais ne sont pas encore des probabilités.
+      </p>
+      <pre class="code-slab"><code>model = AutoModelForSequenceClassification.from_pretrained(checkpoint)
+outputs = model(**inputs)
+
+print(outputs.logits)</code></pre>
+      <article class="output-panel">
+        <h4>Logits</h4>
+        <pre><code data-output-logits>[]</code></pre>
+      </article>
+    </section>
+
+    <section class="pipeline-step">
+      <h3>4. Softmax transforme les scores en probabilités</h3>
+      <p>
+        La fonction softmax transforme les logits en une distribution : les valeurs deviennent
+        positives et leur somme vaut 1. On peut alors lire le résultat comme une répartition de
+        probabilité entre les étiquettes du modèle, puis retenir l'étiquette la plus probable.
+      </p>
+      <pre class="code-slab"><code>probabilities = torch.nn.functional.softmax(outputs.logits, dim=-1)</code></pre>
+      <article class="output-panel">
+        <h4>Probabilités et verdicts</h4>
+        <div data-output-verdicts class="verdict-list muted-output">En attente d'exécution.</div>
+      </article>
+    </section>
+  </div>
+
+  <button class="settings-toggle" type="button" data-settings-toggle aria-expanded="false">
+    <span aria-hidden="true">⚙</span>
+    <span class="sr-only">Ouvrir les paramètres</span>
+  </button>
+  <div class="settings-scrim" data-settings-scrim hidden></div>
+
+  <aside class="pipeline-controls" data-settings-panel aria-label="Paramètres de la fouille" aria-hidden="true">
+    <div class="control-card control-card--header">
+      <div>
+        <p class="eyebrow">Paramètres</p>
+        <p class="control-help">Modifiez les entrées du pipeline.</p>
+      </div>
+      <button class="control-close" type="button" data-settings-close aria-label="Fermer les paramètres">×</button>
+    </div>
+
+    <div class="control-card">
+      <label class="control-label" for="checkpoint-select">Checkpoint</label>
+      <select id="checkpoint-select" data-checkpoint>
+        {checkpointOptions.map((option) => <option value={option.value}>{option.label}</option>)}
+      </select>
+      <p class="control-help">
+        Chaque modèle expose ses propres étiquettes ; l'article les lit dynamiquement depuis sa configuration.
+      </p>
+    </div>
+
+    <div class="control-card">
+      <div class="control-title-row">
+        <p class="eyebrow">Phrases</p>
+        <button type="button" data-add-sentence>+ phrase</button>
+      </div>
+      <div class="sentence-list" data-sentence-list></div>
+    </div>
+
+    <div class="control-card">
+      <button class="primary-action" type="button" data-run>Réévaluer le pipeline</button>
+      <p class="run-status" data-status>Le modèle sera téléchargé au premier lancement, puis mis en cache par le navigateur.</p>
+      <progress data-progress max="100" value="0" hidden></progress>
+    </div>
+  </aside>
+</section>
+
+<script>
+  import { AutoTokenizer, AutoModelForSequenceClassification } from '@huggingface/transformers'
+
+  type RuntimeState = {
+    sentences: string[]
+    checkpoint: string
+    tokenizer: Awaited<ReturnType<typeof AutoTokenizer.from_pretrained>> | null
+    model: Awaited<ReturnType<typeof AutoModelForSequenceClassification.from_pretrained>> | null
+    idToToken: Map<number, string>
+    loadedCheckpoint: string | null
+    hasRun: boolean
+    runId: number
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-sentiment-pipeline]')
+
+  if (root) {
+    const sentenceList = root.querySelector<HTMLElement>('[data-sentence-list]')
+    const addSentence = root.querySelector<HTMLButtonElement>('[data-add-sentence]')
+    const checkpoint = root.querySelector<HTMLSelectElement>('[data-checkpoint]')
+    const settingsToggle = root.querySelector<HTMLButtonElement>('[data-settings-toggle]')
+    const settingsClose = root.querySelector<HTMLButtonElement>('[data-settings-close]')
+    const settingsPanel = root.querySelector<HTMLElement>('[data-settings-panel]')
+    const settingsScrim = root.querySelector<HTMLElement>('[data-settings-scrim]')
+    const runButton = root.querySelector<HTMLButtonElement>('[data-run]')
+    const status = root.querySelector<HTMLElement>('[data-status]')
+    const progress = root.querySelector<HTMLProgressElement>('[data-progress]')
+    const codeSentences = root.querySelector<HTMLElement>('[data-code-sentences]')
+    const outputTokens = root.querySelector<HTMLElement>('[data-output-tokens]')
+    const outputIds = root.querySelector<HTMLElement>('[data-output-ids]')
+    const outputAttention = root.querySelector<HTMLElement>('[data-output-attention]')
+    const outputLogits = root.querySelector<HTMLElement>('[data-output-logits]')
+    const outputVerdicts = root.querySelector<HTMLElement>('[data-output-verdicts]')
+
+    const state: RuntimeState = {
+      sentences: JSON.parse(root.dataset.initialSentences ?? '[]'),
+      checkpoint: checkpoint?.value ?? 'Xenova/distilbert-base-uncased-finetuned-sst-2-english',
+      tokenizer: null,
+      model: null,
+      idToToken: new Map(),
+      loadedCheckpoint: null,
+      hasRun: false,
+      runId: 0,
+    }
+
+    const setStatus = (message: string) => {
+      if (status) status.textContent = message
+    }
+
+    const setSettingsOpen = (isOpen: boolean) => {
+      settingsToggle?.setAttribute('aria-expanded', String(isOpen))
+      settingsPanel?.setAttribute('aria-hidden', String(!isOpen))
+      if (settingsScrim) settingsScrim.hidden = !isOpen
+    }
+
+    const formatPythonString = (value: string) => JSON.stringify(value)
+
+    const updatePythonCode = () => {
+      if (!codeSentences) return
+
+      const lines = state.sentences.map((sentence) => `    ${formatPythonString(sentence)},`).join('\n')
+      codeSentences.textContent = `checkpoint = ${formatPythonString(state.checkpoint)}\n\nsentences = [\n${lines}\n]`
+    }
+
+    const renderSentenceControls = () => {
+      if (!sentenceList) return
+      sentenceList.innerHTML = ''
+
+      state.sentences.forEach((sentence, index) => {
+        const row = document.createElement('div')
+        row.className = 'sentence-control'
+
+        const input = document.createElement('input')
+        input.type = 'text'
+        input.value = sentence
+        input.setAttribute('aria-label', `Phrase ${index + 1}`)
+        input.addEventListener('input', () => {
+          state.sentences[index] = input.value
+          updatePythonCode()
+          scheduleRerunIfActive()
+        })
+
+        const remove = document.createElement('button')
+        remove.type = 'button'
+        remove.textContent = '×'
+        remove.title = 'Supprimer cette phrase'
+        remove.setAttribute('aria-label', `Supprimer la phrase ${index + 1}`)
+        remove.addEventListener('click', () => {
+          state.sentences.splice(index, 1)
+          renderSentenceControls()
+          updatePythonCode()
+          scheduleRerunIfActive()
+        })
+
+        row.append(input, remove)
+        sentenceList.append(row)
+      })
+    }
+
+    const tensorRows = (tensor: { dims: number[]; data: Iterable<number | bigint> }) => {
+      const [rows, cols] = tensor.dims
+      const data = Array.from(tensor.data).map(Number)
+      const out: number[][] = []
+
+      for (let row = 0; row < rows; row += 1) {
+        out.push(data.slice(row * cols, (row + 1) * cols))
+      }
+
+      return out
+    }
+
+    const softmax = (row: number[]) => {
+      const max = Math.max(...row)
+      const exps = row.map((value) => Math.exp(value - max))
+      const sum = exps.reduce((a, b) => a + b, 0)
+      return exps.map((value) => value / sum)
+    }
+
+    const formatMatrix = (rows: number[][], digits = 0) => {
+      return `[
+${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : String(value)).join(', ')}]`).join(',\n')}
+]`
+    }
+
+    const loadModel = async () => {
+      if (state.model && state.tokenizer && state.loadedCheckpoint === state.checkpoint) return
+
+      state.model = null
+      state.tokenizer = null
+      state.idToToken = new Map()
+      state.loadedCheckpoint = null
+
+      progress?.removeAttribute('hidden')
+      if (progress) progress.value = 0
+      setStatus('Chargement du tokenizer…')
+
+      state.tokenizer = await AutoTokenizer.from_pretrained(state.checkpoint)
+      for (const [token, id] of state.tokenizer.get_vocab()) {
+        state.idToToken.set(Number(id), String(token))
+      }
+
+      const progress_callback = (event: { status?: string; loaded?: number; total?: number }) => {
+        if (progress && event.status === 'progress' && event.loaded && event.total) {
+          progress.value = (100 * event.loaded) / event.total
+        }
+      }
+
+      setStatus('Chargement du modèle…')
+      state.model = await AutoModelForSequenceClassification.from_pretrained(state.checkpoint, {
+        device: 'wasm',
+        dtype: 'q8',
+        progress_callback,
+      })
+
+      state.loadedCheckpoint = state.checkpoint
+      progress?.setAttribute('hidden', '')
+    }
+
+    const renderTokens = (tokens: string[][], ids: number[][]) => {
+      if (!outputTokens) return
+      outputTokens.innerHTML = ''
+      outputTokens.classList.remove('muted-output')
+
+      tokens.forEach((row, rowIndex) => {
+        const line = document.createElement('div')
+        line.className = 'token-line'
+
+        row.forEach((token, tokenIndex) => {
+          const chip = document.createElement('span')
+          chip.className = `token-chip ${token === '[PAD]' ? 'pad' : token === '[CLS]' || token === '[SEP]' ? 'special' : ''}`
+          chip.textContent = token
+          chip.title = `id ${ids[rowIndex]?.[tokenIndex]}`
+          line.append(chip)
+        })
+
+        outputTokens.append(line)
+      })
+    }
+
+    const pieColors = ['#4e7a6a', '#a87b3f', '#8e9b87', '#6d6a5f', '#2e5f75', '#8b5d7a']
+
+    const pieGradient = (probabilities: number[]) => {
+      let cursor = 0
+      const slices = probabilities.map((probability, index) => {
+        const start = cursor
+        cursor += probability * 100
+        return `${pieColors[index % pieColors.length]} ${start}% ${cursor}%`
+      })
+
+      return `conic-gradient(${slices.join(', ')})`
+    }
+
+    const renderVerdicts = (sentences: string[], logits: number[][], labels: Record<string, string>) => {
+      if (!outputVerdicts) return
+      outputVerdicts.innerHTML = ''
+      outputVerdicts.classList.remove('muted-output')
+
+      logits.map(softmax).forEach((probabilities, index) => {
+        const bestIndex = probabilities.indexOf(Math.max(...probabilities))
+        const row = document.createElement('article')
+        row.className = 'verdict-row'
+
+        const title = document.createElement('p')
+        title.className = 'verdict-sentence'
+        title.textContent = sentences[index]
+
+        const body = document.createElement('div')
+        body.className = 'verdict-body'
+
+        const pie = document.createElement('div')
+        pie.className = 'probability-pie'
+        pie.style.background = pieGradient(probabilities)
+        pie.setAttribute('role', 'img')
+        pie.setAttribute('aria-label', `Distribution des probabilités pour la phrase ${index + 1}`)
+
+        const legend = document.createElement('div')
+        legend.className = 'probability-legend'
+
+        probabilities.forEach((probability, labelIndex) => {
+          const label = labels[String(labelIndex)] ?? String(labelIndex)
+          const item = document.createElement('div')
+          item.className = 'probability-row'
+
+          const swatch = document.createElement('span')
+          swatch.className = 'probability-swatch'
+          swatch.style.background = pieColors[labelIndex % pieColors.length]
+
+          const name = document.createElement('span')
+          name.textContent = label
+
+          const value = document.createElement('strong')
+          value.textContent = `${(probability * 100).toFixed(1)}%`
+
+          item.append(swatch, name, value)
+          legend.append(item)
+        })
+
+        const verdict = document.createElement('strong')
+        verdict.className = 'verdict-label'
+        verdict.textContent = `Réponse : ${labels[String(bestIndex)] ?? bestIndex}`
+
+        body.append(pie, legend)
+        row.append(title, body, verdict)
+        outputVerdicts.append(row)
+      })
+    }
+
+    const runPipeline = async () => {
+      const cleanSentences = state.sentences.map((sentence) => sentence.trim()).filter(Boolean)
+      if (cleanSentences.length === 0) {
+        setStatus('Ajoutez au moins une phrase à classifier.')
+        return
+      }
+
+      const currentRun = (state.runId += 1)
+      state.hasRun = true
+      runButton?.setAttribute('disabled', '')
+
+      try {
+        await loadModel()
+        if (!state.tokenizer || !state.model || currentRun !== state.runId) return
+
+        setStatus('Tokenisation et inférence…')
+        const inputs = state.tokenizer(cleanSentences, { padding: true, truncation: true })
+        const outputs = await state.model(inputs)
+        if (currentRun !== state.runId) return
+
+        const ids = tensorRows(inputs.input_ids)
+        const attention = tensorRows(inputs.attention_mask)
+        const logits = tensorRows(outputs.logits)
+        const tokens = ids.map((row) => row.map((id) => state.idToToken.get(id) ?? String(id)))
+        const labels = ((state.model.config as { id2label?: Record<string, string> }).id2label ?? {
+          0: 'NEGATIVE',
+          1: 'POSITIVE',
+        })
+
+        renderTokens(tokens, ids)
+        if (outputIds) outputIds.textContent = formatMatrix(ids)
+        if (outputAttention) outputAttention.textContent = formatMatrix(attention)
+        if (outputLogits) outputLogits.textContent = formatMatrix(logits, 4)
+        renderVerdicts(cleanSentences, logits, labels)
+
+        setStatus('Pipeline réévalué. Modifiez une phrase pour relancer automatiquement.')
+      } catch (error) {
+        console.error(error)
+        setStatus(error instanceof Error ? error.message : 'Erreur inconnue pendant l’exécution.')
+      } finally {
+        runButton?.removeAttribute('disabled')
+      }
+    }
+
+    let debounceTimer: ReturnType<typeof setTimeout> | undefined
+    const scheduleRerunIfActive = () => {
+      if (!state.hasRun) return
+      clearTimeout(debounceTimer)
+      debounceTimer = setTimeout(() => {
+        runPipeline()
+      }, 900)
+    }
+
+    checkpoint?.addEventListener('change', () => {
+      state.checkpoint = checkpoint.value
+      updatePythonCode()
+      scheduleRerunIfActive()
+    })
+
+    addSentence?.addEventListener('click', () => {
+      state.sentences.push('This article is becoming interactive.')
+      renderSentenceControls()
+      updatePythonCode()
+      scheduleRerunIfActive()
+    })
+
+    settingsToggle?.addEventListener('click', () => {
+      const isOpen = settingsToggle.getAttribute('aria-expanded') !== 'true'
+      setSettingsOpen(isOpen)
+    })
+
+    settingsClose?.addEventListener('click', () => setSettingsOpen(false))
+    runButton?.addEventListener('click', runPipeline)
+
+    renderSentenceControls()
+    updatePythonCode()
+  }
+</script>
+
+<style>
+  .pipeline-fouille {
+    --lab-line: rgb(46 44 37 / 16%);
+    --lab-panel: rgb(255 253 246 / 90%);
+    --lab-panel-soft: rgb(236 232 220 / 58%);
+    --lab-code: #f5f1e7;
+    --lab-ink-soft: #5d5a50;
+
+    position: relative;
+    margin-top: 2rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .pipeline-main {
+    min-width: 0;
+  }
+
+  .pipeline-main > p {
+    max-width: 62ch;
+    color: var(--lab-ink-soft);
+  }
+
+  .pipeline-main h2 {
+    margin: 0 0 0.6rem;
+    font-size: clamp(1.45rem, 2.3vw, 2.05rem);
+    letter-spacing: -0.025em;
+  }
+
+  .pipeline-step {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--lab-line);
+    border-radius: 8px;
+    background: var(--lab-panel-soft);
+  }
+
+  .pipeline-step h3 {
+    margin: 0;
+    color: var(--verdigris);
+    font-size: 1rem;
+    letter-spacing: -0.015em;
+  }
+
+  .output-panel {
+    min-width: 0;
+    padding: 0.8rem;
+    border: 1px solid var(--lab-line);
+    border-radius: 6px;
+    background: var(--lab-panel);
+  }
+
+  .output-panel h4 {
+    margin: 0 0 0.45rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .code-slab,
+  .output-panel pre {
+    margin: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid rgb(46 44 37 / 12%);
+    border-radius: 6px;
+    background: var(--lab-code);
+    color: var(--ink);
+    font-size: 0.76rem;
+    line-height: 1.5;
+  }
+
+  .code-slab code,
+  .output-panel pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .output-grid,
+  :global(.verdict-list) {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .muted-output,
+  .control-help,
+  .run-status {
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .settings-toggle {
+    position: fixed;
+    top: 5rem;
+    right: max(1rem, calc((100vw - var(--max)) / 2));
+    z-index: 45;
+    display: grid;
+    place-items: center;
+    width: 2.45rem;
+    height: 2.45rem;
+    border: 1px solid rgb(168 123 63 / 34%);
+    border-radius: 999px;
+    background: rgb(255 253 246 / 92%);
+    color: var(--bronze);
+    box-shadow: 0 0.8rem 2.2rem rgb(22 24 19 / 14%);
+    cursor: pointer;
+  }
+
+  .settings-toggle[aria-expanded='true'] {
+    background: var(--bronze);
+    color: white;
+  }
+
+  .settings-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    pointer-events: none;
+    background: rgb(22 24 19 / 18%);
+    backdrop-filter: blur(1px);
+  }
+
+  .pipeline-controls {
+    position: fixed;
+    top: 5rem;
+    right: max(4rem, calc((100vw - var(--max)) / 2 + 3rem));
+    z-index: 50;
+    display: grid;
+    gap: 0.75rem;
+    width: min(24rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 6rem);
+    overflow: auto;
+    padding-right: 0.15rem;
+    font-size: 0.82rem;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+
+  .pipeline-controls[aria-hidden='true'] {
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(0.8rem) scale(0.985);
+  }
+
+  .control-card {
+    padding: 0.8rem;
+    border: 1px solid var(--lab-line);
+    border-radius: 8px;
+    background: var(--lab-panel);
+    box-shadow: 0 0.75rem 2.5rem rgb(22 24 19 / 12%);
+  }
+
+  .control-card--header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .control-card .eyebrow {
+    margin-bottom: 0.35rem;
+    font-size: 0.66rem;
+  }
+
+  .control-title-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .control-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--verdigris);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .control-card select,
+  .sentence-control input {
+    width: 100%;
+    border: 1px solid rgb(46 44 37 / 18%);
+    border-radius: 5px;
+    background: #fffdf6;
+    color: var(--ink);
+    font: inherit;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .control-card select:focus,
+  .sentence-control input:focus {
+    outline: 2px solid rgb(78 122 106 / 28%);
+    border-color: rgb(78 122 106 / 48%);
+  }
+
+  .sentence-list {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .sentence-control {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2rem;
+    gap: 0.35rem;
+    align-items: center;
+  }
+
+  .control-card button,
+  .primary-action {
+    border: 1px solid rgb(168 123 63 / 28%);
+    border-radius: 5px;
+    background: var(--bronze);
+    color: white;
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.42rem 0.62rem;
+    cursor: pointer;
+  }
+
+  .control-card button:hover,
+  .primary-action:hover {
+    filter: brightness(0.96);
+  }
+
+  .control-close,
+  .sentence-control button {
+    background: rgb(46 44 37 / 7%);
+    border-color: rgb(46 44 37 / 12%);
+    color: var(--muted);
+  }
+
+  .sentence-control button {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .primary-action {
+    width: 100%;
+  }
+
+  progress {
+    width: 100%;
+    height: 6px;
+    accent-color: var(--bronze);
+  }
+
+  :global(.token-line) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 0.55rem;
+  }
+
+  :global(.token-chip) {
+    display: inline-block;
+    border: 1px solid rgb(78 122 106 / 25%);
+    border-radius: 4px;
+    background: rgb(78 122 106 / 10%);
+    color: var(--verdigris);
+    padding: 0.08rem 0.32rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    font-size: 0.68rem;
+    line-height: 1.45;
+  }
+
+  :global(.token-chip.special) {
+    border-color: rgb(168 123 63 / 36%);
+    background: rgb(168 123 63 / 14%);
+    color: var(--bronze);
+  }
+
+  :global(.token-chip.pad) {
+    opacity: 0.42;
+    border-style: dashed;
+  }
+
+  :global(.verdict-row) {
+    display: grid;
+    gap: 0.55rem;
+    border-bottom: 1px solid rgb(46 44 37 / 10%);
+    padding-bottom: 0.8rem;
+  }
+
+  :global(.verdict-row:last-child) {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  :global(.verdict-sentence) {
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.82rem;
+  }
+
+  :global(.verdict-body) {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    gap: 0.8rem;
+    align-items: center;
+  }
+
+  :global(.probability-pie) {
+    width: 5.25rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid rgb(46 44 37 / 14%);
+    box-shadow: inset 0 0 0 0.55rem rgb(255 253 246 / 70%);
+  }
+
+  :global(.probability-legend) {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  :global(.probability-row) {
+    display: grid;
+    grid-template-columns: 0.7rem minmax(0, 1fr) 3.8rem;
+    gap: 0.4rem;
+    align-items: center;
+    color: var(--muted);
+    font-size: 0.74rem;
+  }
+
+  :global(.probability-swatch) {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 2px;
+  }
+
+  :global(.probability-row strong) {
+    color: var(--ink);
+    text-align: right;
+  }
+
+  :global(.verdict-label) {
+    color: var(--verdigris);
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 760px) {
+    .settings-toggle {
+      top: auto;
+      right: 1rem;
+      bottom: 1rem;
+    }
+
+    .pipeline-controls {
+      inset: auto 1rem 4.25rem 1rem;
+      width: auto;
+      max-height: calc(100vh - 6rem);
+    }
+
+    :global(.verdict-body) {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

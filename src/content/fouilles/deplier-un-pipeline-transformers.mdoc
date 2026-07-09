@@ -1,0 +1,210 @@
+---
+title: "Déplier un pipeline Transformers"
+date: 2026-07-06
+status: fragment
+summary: "Refaire à la main les étapes d'un pipeline d'analyse de sentiments pour voir où le texte devient nombres, puis décision."
+concepts:
+  - Transformers
+  - pipeline
+  - tokenizer
+  - logits
+  - softmax
+  - sentiment-analysis
+---
+
+Un pipeline donne une impression de magie compacte.
+
+On écrit :
+
+```python
+from transformers import pipeline
+
+classifier = pipeline("sentiment-analysis")
+classifier([
+    "I've been waiting for a HuggingFace course my whole life.",
+    "I hate this so much!",
+])
+```
+
+Et l'on obtient directement :
+
+```txt
+POSITIVE
+NEGATIVE
+```
+
+Cette fouille part d'un exercice simple : reprendre ce que fait le pipeline, mais en séparant ses couches.
+
+Non pas pour remplacer la fonction `pipeline`, mais pour comprendre ce qu'elle assemble.
+
+## Le pipeline cache trois gestes
+
+Dans le cas d'une classification de texte, le pipeline réunit au moins trois étapes :
+
+1. **prétraiter le texte** : découper les phrases, ajouter les tokens spéciaux, produire des tenseurs ;
+2. **faire passer les entrées dans le modèle** : obtenir des scores bruts ;
+3. **post-traiter les scores** : transformer les logits en probabilités, puis choisir une étiquette.
+
+Le code devient alors une petite stratigraphie du modèle.
+
+## 1. Choisir un checkpoint
+
+Le checkpoint est l'identifiant de l'objet que l'on veut utiliser : modèle, tokenizer, configuration, étiquettes.
+
+```python
+checkpoint = "distilbert-base-uncased-finetuned-sst-2-english"
+```
+
+Ici, il s'agit d'un DistilBERT déjà entraîné puis spécialisé pour une tâche de classification de sentiments sur SST-2.
+
+Le point important : le modèle et le tokenizer doivent venir du même checkpoint. Le modèle a appris à recevoir des identifiants produits par ce tokenizer précis.
+
+## 2. Transformer le texte en tenseurs
+
+Le tokenizer ne produit pas seulement une liste de tokens lisibles. Il prépare des tenseurs que le modèle peut consommer.
+
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(checkpoint)
+inputs = tokenizer(sentences, padding=True, truncation=True, return_tensors="pt")
+```
+
+Deux sorties sont particulièrement visibles :
+
+```python
+inputs.input_ids
+inputs.attention_mask
+```
+
+`input_ids` contient les identifiants numériques des tokens.
+
+`attention_mask` indique au modèle ce qu'il doit lire réellement :
+
+- `1` : vrai token ;
+- `0` : remplissage ajouté par le padding.
+
+Le padding permet de ranger plusieurs phrases dans un même tableau rectangulaire. Les phrases courtes sont complétées jusqu'à la longueur de la plus longue.
+
+Ce détail est précieux : avant même de parler de sens, le texte doit prendre une forme géométrique acceptable pour le modèle.
+
+## 3. Charger le modèle avec sa tête de classification
+
+Un transformer seul produit des représentations. Pour obtenir une réponse de classification, on charge une version du modèle munie d'une tête adaptée.
+
+```python
+from transformers import AutoModelForSequenceClassification
+
+model = AutoModelForSequenceClassification.from_pretrained(checkpoint)
+```
+
+La tête de classification transforme la représentation interne en deux scores :
+
+- un score pour `NEGATIVE` ;
+- un score pour `POSITIVE`.
+
+Ce ne sont pas encore des probabilités.
+
+## 4. Lire les logits
+
+Quand on applique le modèle aux entrées préparées, on obtient des logits.
+
+```python
+outputs = model(**inputs)
+print(outputs.logits)
+```
+
+Les logits sont des scores bruts. Ils peuvent être négatifs, positifs, grands, petits. Pris séparément, ils ne sont pas encore très lisibles.
+
+Pour cinq phrases et deux étiquettes, la forme attendue est :
+
+```txt
+[5, 2]
+```
+
+Cinq lignes, une par phrase. Deux colonnes, une par réponse possible.
+
+## 5. Transformer les scores en probabilités
+
+La fonction softmax transforme une ligne de logits en nombres positifs qui somment à 1.
+
+```python
+import torch
+
+probabilities = torch.nn.functional.softmax(outputs.logits, dim=-1)
+```
+
+Intuitivement :
+
+- le score le plus élevé devient la probabilité la plus forte ;
+- les écarts entre scores comptent ;
+- le résultat devient lisible comme une distribution.
+
+C'est une étape minuscule dans le code, mais importante pédagogiquement : le modèle ne sort pas directement une phrase, ni même une certitude. Il sort des scores que nous interprétons.
+
+## 6. Retrouver les étiquettes
+
+Les colonnes des logits correspondent à des étiquettes définies dans la configuration du modèle.
+
+```python
+model.config.id2label
+```
+
+Dans cet exemple :
+
+```txt
+0 -> NEGATIVE
+1 -> POSITIVE
+```
+
+On peut alors afficher, pour chaque phrase, les probabilités associées aux deux réponses, puis retenir celle qui est maximale.
+
+```python
+for sentence, sentence_probabilities in zip(sentences, probabilities):
+    predicted_label = model.config.id2label[sentence_probabilities.argmax().item()]
+    print(sentence, predicted_label)
+```
+
+La réponse finale n'est donc pas une propriété mystérieuse du pipeline. C'est le résultat d'une chaîne :
+
+```txt
+texte
+→ input_ids + attention_mask
+→ modèle
+→ logits
+→ softmax
+→ étiquette choisie
+```
+
+## Ce que cet exercice révèle
+
+Le pipeline est utile précisément parce qu'il masque cette mécanique.
+
+Mais pour apprendre, il faut parfois retirer le masque.
+
+Ce dépliage montre plusieurs choses :
+
+- le texte brut n'entre jamais directement dans le modèle ;
+- le tokenizer est une partie du modèle au sens large, pas un détail accessoire ;
+- la forme des tenseurs impose déjà une contrainte forte ;
+- le modèle produit des scores, pas des probabilités ;
+- le post-traitement fait partie de l'interprétation.
+
+## Ce que cette fouille donne comme méthode
+
+Cette fouille sert aussi de test de workflow.
+
+Le point de départ n'était pas un article rédigé directement, mais un petit programme Python commenté. Chaque bloc de commentaires portait une intention pédagogique ; chaque ligne de code permettait de vérifier cette intention.
+
+C'est une manière de travailler qui ressemble à un notebook, mais avec une matière plus simple à versionner, à modifier et à transformer en page.
+
+Formule provisoire :
+
+```txt
+snippet narratif exécutable
+→ observations
+→ fouille
+→ capsule interactive éventuelle
+```
+
+Pour Stratigraphe, c'est une piste importante : écrire les articles à partir de programmes courts, vérifiables, puis faire émerger l'explication depuis le code.
