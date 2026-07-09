@@ -11,8 +11,15 @@
   },
   "dependencies": {
     "@astrojs/markdoc": "^2.0.3",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.12.4",
+    "@codemirror/state": "^6.7.1",
+    "@codemirror/view": "^6.43.6",
     "@huggingface/transformers": "^4.2.0",
-    "astro": "^7.0.6"
+    "@lezer/highlight": "^1.2.3",
+    "astro": "^7.0.6",
+    "codemirror": "^6.0.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",

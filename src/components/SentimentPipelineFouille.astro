@@ -26,34 +26,39 @@ const checkpointOptions = [
   data-initial-sentences={JSON.stringify(initialSentences)}
 >
   <div class="pipeline-main" aria-live="polite">
-    <p class="eyebrow">Pipeline Transformers</p>
-    <h2>Ce que fait vraiment un pipeline d'analyse de sentiments.</h2>
-    <p>
+    <p class="pipeline-intro">
       Un pipeline de classification donne une réponse en une seule ligne de code. Cette fouille
       déplie les étapes cachées : choisir un checkpoint, charger le tokenizer, transformer le texte
       en nombres, faire passer ces nombres dans le modèle, puis convertir les scores bruts en
       probabilités lisibles.
     </p>
 
+    <div class="pipeline-body">
+      <div class="pipeline-steps">
     <section class="pipeline-step">
-      <h3>1. Les phrases d'entrée</h3>
+      <p class="step-cartouche">Strate I</p>
+      <h3>Les phrases d'entrée</h3>
       <p>
-        Le point de départ est une liste de phrases. Elles sont encore du texte brut : le modèle ne
-        peut pas les lire directement. Toute la suite du pipeline consiste à leur donner une forme
-        numérique exploitable.
+        Le point de départ est une liste de phrases. Elles sont encore du <strong>texte brut</strong> : le
+        modèle ne peut pas les lire directement. Toute la suite du pipeline consiste à les convertir
+        en une forme numérique exploitable, d'abord en <strong>tokens</strong>, puis en identifiants que le
+        modèle sait manipuler.
       </p>
-      <pre class="code-slab"><code data-code-sentences></code></pre>
+      <pre class="code-slab" data-lang="python"><code data-code-sentences></code></pre>
     </section>
 
     <section class="pipeline-step">
-      <h3>2. Le tokenizer prépare les tenseurs</h3>
+      <p class="step-cartouche">Strate II</p>
+      <h3>Le tokenizer prépare les tenseurs</h3>
       <p>
-        Le tokenizer découpe chaque phrase en tokens, remplace ces tokens par des identifiants
-        numériques, puis ajoute les informations nécessaires au modèle. Le padding aligne les phrases
-        sur une même longueur ; le masque d'attention indique quels emplacements correspondent à du
-        vrai texte et lesquels doivent être ignorés.
+        Le <strong>tokenizer</strong> découpe chaque phrase en tokens, puis remplace chaque fragment par un
+        identifiant numérique. Il ajoute aussi des marques spéciales : <code>[CLS]</code> pour ouvrir la
+        séquence, <code>[SEP]</code> pour la fermer, et <code>[PAD]</code> pour compléter les phrases trop
+        courtes. Le <strong>padding</strong> fabrique un tableau rectangulaire ; le
+        <strong>masque d'attention</strong> dit au modèle quoi lire réellement : <code>1</code> pour le texte,
+        <code>0</code> pour le remblai.
       </p>
-      <pre class="code-slab"><code>tokenizer = AutoTokenizer.from_pretrained(checkpoint)
+      <pre class="code-slab" data-lang="python"><code>tokenizer = AutoTokenizer.from_pretrained(checkpoint)
 inputs = tokenizer(sentences, padding=True, truncation=True, return_tensors="pt")
 
 print(inputs.input_ids)
@@ -75,13 +80,16 @@ print(inputs.attention_mask)</code></pre>
     </section>
 
     <section class="pipeline-step">
-      <h3>3. Le modèle produit des logits</h3>
+      <p class="step-cartouche">Strate III</p>
+      <h3>Le modèle produit des logits</h3>
       <p>
         Le modèle reçoit les tenseurs préparés par le tokenizer. Sa tête de classification produit
-        une ligne de scores par phrase : un score par étiquette possible. Ces scores s'appellent des
-        logits. Ils indiquent la préférence du modèle, mais ne sont pas encore des probabilités.
+        une ligne de scores par phrase : un score pour chaque étiquette possible. Ces scores
+        s'appellent des <strong>logits</strong>. Ce ne sont pas des pourcentages : ce sont des
+        préférences brutes, avant transformation. Pour un modèle binaire, chaque ligne contient par
+        exemple un score pour <code>NEGATIVE</code> et un score pour <code>POSITIVE</code>.
       </p>
-      <pre class="code-slab"><code>model = AutoModelForSequenceClassification.from_pretrained(checkpoint)
+      <pre class="code-slab" data-lang="python"><code>model = AutoModelForSequenceClassification.from_pretrained(checkpoint)
 outputs = model(**inputs)
 
 print(outputs.logits)</code></pre>
@@ -92,18 +100,62 @@ print(outputs.logits)</code></pre>
     </section>
 
     <section class="pipeline-step">
-      <h3>4. Softmax transforme les scores en probabilités</h3>
+      <p class="step-cartouche">Strate IV</p>
+      <h3>Softmax transforme les scores en probabilités</h3>
       <p>
-        La fonction softmax transforme les logits en une distribution : les valeurs deviennent
-        positives et leur somme vaut 1. On peut alors lire le résultat comme une répartition de
-        probabilité entre les étiquettes du modèle, puis retenir l'étiquette la plus probable.
+        La fonction <strong>softmax</strong> transforme les logits en distribution lisible : les valeurs
+        deviennent positives et leur somme vaut <code>1</code>. On obtient alors une probabilité pour chaque
+        étiquette, puis on retient celle qui domine. Le verdict final n'est donc pas une phrase
+        magique sortie du pipeline : c'est une <strong>interprétation</strong> des scores du modèle.
       </p>
-      <pre class="code-slab"><code>probabilities = torch.nn.functional.softmax(outputs.logits, dim=-1)</code></pre>
+      <pre class="code-slab" data-lang="python"><code>probabilities = torch.nn.functional.softmax(outputs.logits, dim=-1)</code></pre>
       <article class="output-panel">
         <h4>Probabilités et verdicts</h4>
         <div data-output-verdicts class="verdict-list muted-output">En attente d'exécution.</div>
       </article>
     </section>
+      </div>
+
+      <aside class="definition-rail" aria-label="Définitions des notions mises en relief">
+        <p class="definition-note">
+          Les mots en gras dans les strates sont les notions à retenir.
+        </p>
+        <dl>
+          <div>
+            <dt>Texte brut</dt>
+            <dd>Phrase telle qu'elle est écrite par un humain, avant toute transformation numérique.</dd>
+          </div>
+          <div>
+            <dt>Tokens</dt>
+            <dd>Fragments de texte reconnus par le tokenizer : mots, morceaux de mots, ponctuation ou marques spéciales.</dd>
+          </div>
+          <div>
+            <dt>Tokenizer</dt>
+            <dd>Composant qui découpe le texte et le convertit en identifiants numériques compatibles avec le modèle.</dd>
+          </div>
+          <div>
+            <dt>Padding</dt>
+            <dd>Remplissage ajouté aux phrases courtes pour obtenir un tableau rectangulaire.</dd>
+          </div>
+          <div>
+            <dt>Masque d'attention</dt>
+            <dd>Tableau qui indique au modèle quels emplacements lire (<code>1</code>) et lesquels ignorer (<code>0</code>).</dd>
+          </div>
+          <div>
+            <dt>Logits</dt>
+            <dd>Scores bruts produits par le modèle avant conversion en probabilités.</dd>
+          </div>
+          <div>
+            <dt>Softmax</dt>
+            <dd>Fonction qui transforme les logits en probabilités dont la somme vaut <code>1</code>.</dd>
+          </div>
+          <div>
+            <dt>Interprétation</dt>
+            <dd>Étape où l'on convertit les scores du modèle en une réponse lisible pour un humain.</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
   </div>
 
   <button class="settings-toggle" type="button" data-settings-toggle aria-expanded="false">
@@ -149,6 +201,13 @@ print(outputs.logits)</code></pre>
 
 <script>
   import { AutoTokenizer, AutoModelForSequenceClassification } from '@huggingface/transformers'
+  import { basicSetup } from 'codemirror'
+  import { EditorState } from '@codemirror/state'
+  import { EditorView } from '@codemirror/view'
+  import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
+  import { python } from '@codemirror/lang-python'
+  import { javascript } from '@codemirror/lang-javascript'
+  import { tags as t } from '@lezer/highlight'
 
   type RuntimeState = {
     sentences: string[]
@@ -180,6 +239,8 @@ print(outputs.logits)</code></pre>
     const outputAttention = root.querySelector<HTMLElement>('[data-output-attention]')
     const outputLogits = root.querySelector<HTMLElement>('[data-output-logits]')
     const outputVerdicts = root.querySelector<HTMLElement>('[data-output-verdicts]')
+    const pipelineSteps = Array.from(root.querySelectorAll<HTMLElement>('.pipeline-step'))
+    const codeEditorViews = new Map<HTMLElement, EditorView>()
 
     const state: RuntimeState = {
       sentences: JSON.parse(root.dataset.initialSentences ?? '[]'),
@@ -202,13 +263,133 @@ print(outputs.logits)</code></pre>
       if (settingsScrim) settingsScrim.hidden = !isOpen
     }
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let glowFrame: number | null = null
+
+    const updateStepGlow = () => {
+      glowFrame = null
+
+      if (prefersReducedMotion) {
+        pipelineSteps.forEach((step) => step.style.setProperty('--step-glow', '0.04'))
+        return
+      }
+
+      const viewportHeight = window.innerHeight
+
+      pipelineSteps.forEach((step) => {
+        const { top } = step.getBoundingClientRect()
+        const rawProgress = (viewportHeight * 0.92 - top) / (viewportHeight * 0.55)
+        const glow = Math.max(0, Math.min(0.14, rawProgress * 0.14))
+        step.style.setProperty('--step-glow', glow.toFixed(3))
+      })
+    }
+
+    const scheduleStepGlow = () => {
+      if (glowFrame === null) glowFrame = requestAnimationFrame(updateStepGlow)
+    }
+
+    window.addEventListener('scroll', scheduleStepGlow, { passive: true })
+    window.addEventListener('resize', scheduleStepGlow)
+    updateStepGlow()
+
+    const codeTheme = EditorView.theme({
+      '&': {
+        backgroundColor: '#3a352a',
+        color: '#f5f0e1',
+        fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace",
+        fontSize: '0.76rem',
+      },
+      '.cm-content': {
+        caretColor: '#2fd3b0',
+        padding: '0.9rem 1rem',
+      },
+      '.cm-line': {
+        padding: '0',
+      },
+      '.cm-gutters': {
+        display: 'none',
+      },
+      '&.cm-focused': {
+        outline: '2px solid rgb(47 211 176 / 28%)',
+      },
+      '.cm-activeLine': {
+        backgroundColor: 'transparent',
+      },
+      '.cm-activeLineGutter': {
+        backgroundColor: 'transparent',
+      },
+      '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': {
+        backgroundColor: 'rgb(47 211 176 / 24%)',
+      },
+    })
+
+    const stratigrapheHighlight = HighlightStyle.define([
+      { tag: [t.keyword, t.operatorKeyword], color: '#d9b04c' },
+      { tag: [t.string, t.special(t.string), t.bool, t.null, t.atom], color: '#2fd3b0' },
+      { tag: [t.number], color: '#8eb6a9' },
+      { tag: [t.variableName, t.propertyName], color: '#f5f0e1' },
+      { tag: [t.function(t.variableName), t.definition(t.variableName)], color: '#d9b04c' },
+      { tag: [t.className, t.typeName], color: '#c9a24a' },
+      { tag: [t.comment, t.lineComment, t.blockComment], color: '#b4aa8e', fontStyle: 'italic' },
+      { tag: [t.paren], color: '#d9b04c' },
+      { tag: [t.squareBracket, t.brace], color: '#c9a24a' },
+      { tag: [t.punctuation, t.bracket, t.separator], color: '#c7bca0' },
+      { tag: [t.attributeName, t.labelName], color: '#17987f' },
+    ])
+
+    const languageExtension = (language: string) => {
+      if (language === 'typescript' || language === 'ts') return javascript({ typescript: true })
+      if (language === 'javascript' || language === 'js') return javascript()
+      return python()
+    }
+
+    const mountCodeEditors = () => {
+      root.querySelectorAll<HTMLPreElement>('pre.code-slab').forEach((pre) => {
+        const code = pre.querySelector<HTMLElement>('code')
+        if (!code) return
+
+        const editable = pre.dataset.editable === 'true'
+        const initialCode = code.textContent ?? ''
+        pre.innerHTML = ''
+
+        const view = new EditorView({
+          state: EditorState.create({
+            doc: initialCode,
+            extensions: [
+              basicSetup,
+              languageExtension(pre.dataset.lang ?? 'python'),
+              syntaxHighlighting(stratigrapheHighlight),
+              codeTheme,
+              EditorView.editable.of(editable),
+              EditorState.readOnly.of(!editable),
+            ],
+          }),
+          parent: pre,
+        })
+
+        codeEditorViews.set(code, view)
+      })
+    }
+
+    const setCodeText = (codeElement: HTMLElement, code: string) => {
+      const view = codeEditorViews.get(codeElement)
+      if (!view) {
+        codeElement.textContent = code
+        return
+      }
+
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: code },
+      })
+    }
+
     const formatPythonString = (value: string) => JSON.stringify(value)
 
     const updatePythonCode = () => {
       if (!codeSentences) return
 
       const lines = state.sentences.map((sentence) => `    ${formatPythonString(sentence)},`).join('\n')
-      codeSentences.textContent = `checkpoint = ${formatPythonString(state.checkpoint)}\n\nsentences = [\n${lines}\n]`
+      setCodeText(codeSentences, `checkpoint = ${formatPythonString(state.checkpoint)}\n\nsentences = [\n${lines}\n]`)
     }
 
     const renderSentenceControls = () => {
@@ -326,7 +507,7 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
       })
     }
 
-    const pieColors = ['#4e7a6a', '#a87b3f', '#8e9b87', '#6d6a5f', '#2e5f75', '#8b5d7a']
+    const pieColors = ['#2fd3b0', '#d9b04c', '#7d8a5a', '#837b64', '#4f7f9d', '#a06a8a']
 
     const pieGradient = (probabilities: number[]) => {
       let cursor = 0
@@ -468,6 +649,7 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
     settingsClose?.addEventListener('click', () => setSettingsOpen(false))
     runButton?.addEventListener('click', runPipeline)
 
+    mountCodeEditors()
     renderSentenceControls()
     updatePythonCode()
   }
@@ -475,11 +657,15 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
 
 <style>
   .pipeline-fouille {
-    --lab-line: rgb(46 44 37 / 16%);
-    --lab-panel: rgb(255 253 246 / 90%);
-    --lab-panel-soft: rgb(236 232 220 / 58%);
-    --lab-code: #f5f1e7;
-    --lab-ink-soft: #5d5a50;
+    --lab-line: rgb(58 53 42 / 15%);
+    --lab-panel: rgb(255 253 245 / 88%);
+    --lab-panel-soft: linear-gradient(180deg, #fbf8ee 0%, #ede6d2 100%);
+    --lab-code: #fbf8ee;
+    --lab-ink-soft: #5b5442;
+    --lab-teal: #2fd3b0;
+    --lab-teal-text: #17987f;
+    --lab-gold: #d9b04c;
+    --lab-bronze: #a8842e;
 
     position: relative;
     margin-top: 2rem;
@@ -492,31 +678,221 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
   }
 
   .pipeline-main > p {
-    max-width: 62ch;
+    max-width: none;
     color: var(--lab-ink-soft);
   }
 
-  .pipeline-main h2 {
-    margin: 0 0 0.6rem;
-    font-size: clamp(1.45rem, 2.3vw, 2.05rem);
-    letter-spacing: -0.025em;
+  .pipeline-intro {
+    width: min(100%, 65rem);
+    margin-inline: auto;
+    padding-inline: 0.85rem;
+    hyphens: none;
+    overflow-wrap: normal;
+    text-align: justify;
+    text-wrap: pretty;
+    word-break: normal;
+  }
+
+  .pipeline-body {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) minmax(12rem, 16rem);
+    justify-content: center;
+    align-items: start;
+    column-gap: 3rem;
+    margin-top: 1.6rem;
+  }
+
+  .pipeline-steps {
+    min-width: 0;
   }
 
   .pipeline-step {
+    --step-glow: 0;
+
+    position: relative;
     display: grid;
-    gap: 0.75rem;
-    margin: 1rem 0;
+    gap: 0.85rem;
+    width: 100%;
+    margin: 2.6rem 0;
     padding: 0.85rem;
-    border: 1px solid var(--lab-line);
+    border: 1px solid rgb(47 211 176 / 34%);
     border-radius: 8px;
     background: var(--lab-panel-soft);
+    box-shadow: 0 0 1.7rem rgba(47, 211, 176, var(--step-glow)), inset 0 1px 0 rgb(255 255 255 / 55%);
+  }
+
+  .pipeline-step::after {
+    content: '';
+    position: absolute;
+    top: 0.51rem;
+    right: 0.51rem;
+    width: 1.14rem;
+    height: 1.14rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13.5' fill='none' stroke='%2317987f' stroke-width='1.45' stroke-opacity='.9'/%3E%3Cpath d='M16 8.7 22.3 12.35 22.3 19.65 16 23.3 9.7 19.65 9.7 12.35Z' fill='%232fd3b0' fill-opacity='.13' stroke='%2317987f' stroke-width='1.75' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    filter: drop-shadow(0 0 0.42rem rgb(47 211 176 / 48%));
+  }
+
+  .pipeline-step:first-of-type {
+    margin-top: 0;
+  }
+
+  .pipeline-step .step-cartouche {
+    justify-self: start;
+    margin: 0;
+    color: var(--lab-teal-text);
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.18em;
+    text-align: left;
+    text-transform: uppercase;
   }
 
   .pipeline-step h3 {
     margin: 0;
-    color: var(--verdigris);
-    font-size: 1rem;
-    letter-spacing: -0.015em;
+    padding-inline: 0.35rem;
+    color: var(--lab-bronze);
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+    text-shadow: 0 0 0.9rem rgb(216 176 76 / 20%);
+  }
+
+  .pipeline-step p:not(.step-cartouche) {
+    max-width: none;
+    margin: 0;
+    padding-inline: 0.35rem;
+    color: #5b5442;
+    font-size: 0.98rem;
+    hyphens: none;
+    line-height: 1.68;
+    overflow-wrap: normal;
+    text-align: justify;
+    text-wrap: pretty;
+    word-break: normal;
+  }
+
+  .pipeline-step p strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .pipeline-step p code {
+    border-radius: 3px;
+    background: rgb(47 211 176 / 10%);
+    color: var(--lab-teal-text);
+    font-size: 0.86em;
+    padding: 0.05em 0.28em;
+    white-space: nowrap;
+  }
+
+  .definition-rail {
+    position: sticky;
+    top: 1.5rem;
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    color: #3a352a;
+    font-size: 0.78rem;
+    line-height: 1.48;
+  }
+
+  .definition-note {
+    position: relative;
+    margin: 0 0 0.25rem;
+    padding: 0.8rem 0.85rem;
+    border: 1px solid var(--lab-line);
+    background: #fbf8ee;
+    box-shadow: 0 0.4rem 1.2rem rgb(58 53 42 / 9%);
+    color: #5b5442;
+    box-sizing: border-box;
+    font-style: italic;
+    width: 100%;
+  }
+
+  .definition-note::before {
+    content: '';
+    position: absolute;
+    top: -0.45rem;
+    left: 50%;
+    width: 3.5rem;
+    height: 0.8rem;
+    transform: translateX(-50%) rotate(-2.5deg);
+    border: 1px solid rgb(168 132 46 / 18%);
+    background: rgb(216 176 76 / 26%);
+  }
+
+  .definition-rail dl {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    width: 100%;
+  }
+
+  .definition-rail dl > div {
+    --definition-marker-box: 0.62rem;
+    --definition-marker-left: -0.36rem;
+
+    box-sizing: border-box;
+    position: relative;
+    width: 100%;
+    padding-left: 0.95rem;
+  }
+
+  .definition-rail dl > div::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--definition-marker-box) + 0.12rem);
+    bottom: 0;
+    left: calc(var(--definition-marker-left) + var(--definition-marker-box) / 2 - 1px);
+    width: 2px;
+    background: rgb(168 132 46 / 62%);
+  }
+
+  .definition-rail dl > div::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: var(--definition-marker-left);
+    z-index: 1;
+    width: var(--definition-marker-box);
+    height: var(--definition-marker-box);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13.5' fill='none' stroke='%2317987f' stroke-width='1.45' stroke-opacity='.9'/%3E%3Cpath d='M16 8.7 22.3 12.35 22.3 19.65 16 23.3 9.7 19.65 9.7 12.35Z' fill='%232fd3b0' fill-opacity='.13' stroke='%2317987f' stroke-width='1.75' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    filter: drop-shadow(0 0 0.34rem rgb(47 211 176 / 36%));
+  }
+
+  .definition-rail dt {
+    color: var(--lab-bronze);
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .definition-rail dd {
+    margin: 0.18rem 0 0;
+    color: var(--ink);
+    hyphens: none;
+    overflow-wrap: normal;
+    text-align: justify;
+    text-wrap: pretty;
+    word-break: normal;
+  }
+
+  .definition-rail code {
+    color: var(--lab-teal-text);
+    font-size: 0.86em;
   }
 
   .output-panel {
@@ -531,8 +907,8 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
     margin: 0 0 0.45rem;
     color: var(--muted);
     font-size: 0.72rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
-    font-weight: 700;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    font-weight: 500;
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
@@ -542,12 +918,20 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
     margin: 0;
     max-width: 100%;
     overflow-x: auto;
-    border: 1px solid rgb(46 44 37 / 12%);
+    border: 1px solid rgb(58 53 42 / 12%);
     border-radius: 6px;
-    background: var(--lab-code);
+    background: linear-gradient(180deg, #fffdf5 0%, var(--lab-code) 100%);
     color: var(--ink);
     font-size: 0.76rem;
     line-height: 1.5;
+  }
+
+  .code-slab {
+    padding: 0;
+    border-left: 3px solid var(--lab-gold);
+    background: #3a352a;
+    color: #f5f0e1;
+    box-shadow: -0.18rem 0 0.9rem rgb(216 176 76 / 18%);
   }
 
   .code-slab code,
@@ -584,24 +968,31 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
 
   .settings-toggle {
     position: fixed;
-    top: 5rem;
-    right: max(1rem, calc((100vw - var(--max)) / 2));
+    right: 1.4rem;
+    bottom: 1.4rem;
     z-index: 45;
     display: grid;
     place-items: center;
-    width: 2.45rem;
-    height: 2.45rem;
-    border: 1px solid rgb(168 123 63 / 34%);
+    width: 3.2rem;
+    height: 3.2rem;
+    border: 1px solid rgb(47 211 176 / 62%);
     border-radius: 999px;
-    background: rgb(255 253 246 / 92%);
-    color: var(--bronze);
-    box-shadow: 0 0.8rem 2.2rem rgb(22 24 19 / 14%);
+    background: rgb(251 248 238 / 94%);
+    color: var(--lab-teal-text);
+    box-shadow: 0 0 1.65rem rgb(47 211 176 / 36%), 0 0.8rem 2.2rem rgb(58 53 42 / 12%);
     cursor: pointer;
   }
 
   .settings-toggle[aria-expanded='true'] {
-    background: var(--bronze);
+    background: var(--lab-teal-text);
     color: white;
+  }
+
+  .settings-toggle span[aria-hidden='true'] {
+    display: block;
+    font-size: 2.15rem;
+    line-height: 1;
+    transform: translateY(-0.02em);
   }
 
   .settings-scrim {
@@ -609,14 +1000,14 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
     inset: 0;
     z-index: 35;
     pointer-events: none;
-    background: rgb(22 24 19 / 18%);
+    background: rgb(245 240 225 / 55%);
     backdrop-filter: blur(1px);
   }
 
   .pipeline-controls {
     position: fixed;
-    top: 5rem;
-    right: max(4rem, calc((100vw - var(--max)) / 2 + 3rem));
+    right: 1.4rem;
+    bottom: 5.4rem;
     z-index: 50;
     display: grid;
     gap: 0.75rem;
@@ -639,7 +1030,7 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
     border: 1px solid var(--lab-line);
     border-radius: 8px;
     background: var(--lab-panel);
-    box-shadow: 0 0.75rem 2.5rem rgb(22 24 19 / 12%);
+    box-shadow: 0 0.75rem 2.5rem rgb(58 53 42 / 12%);
   }
 
   .control-card--header {
@@ -674,9 +1065,9 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
   .control-card select,
   .sentence-control input {
     width: 100%;
-    border: 1px solid rgb(46 44 37 / 18%);
+    border: 1px solid rgb(58 53 42 / 18%);
     border-radius: 5px;
-    background: #fffdf6;
+    background: #fffdf5;
     color: var(--ink);
     font: inherit;
     padding: 0.45rem 0.55rem;
@@ -684,8 +1075,8 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
 
   .control-card select:focus,
   .sentence-control input:focus {
-    outline: 2px solid rgb(78 122 106 / 28%);
-    border-color: rgb(78 122 106 / 48%);
+    outline: 2px solid rgb(47 211 176 / 38%);
+    border-color: rgb(47 211 176 / 64%);
   }
 
   .sentence-list {
@@ -702,9 +1093,9 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
 
   .control-card button,
   .primary-action {
-    border: 1px solid rgb(168 123 63 / 28%);
+    border: 1px solid rgb(216 176 76 / 48%);
     border-radius: 5px;
-    background: var(--bronze);
+    background: linear-gradient(180deg, var(--lab-gold), var(--lab-bronze));
     color: white;
     font: inherit;
     font-size: 0.76rem;
@@ -720,8 +1111,8 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
 
   .control-close,
   .sentence-control button {
-    background: rgb(46 44 37 / 7%);
-    border-color: rgb(46 44 37 / 12%);
+    background: rgb(58 53 42 / 7%);
+    border-color: rgb(58 53 42 / 12%);
     color: var(--muted);
   }
 
@@ -740,7 +1131,7 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
   progress {
     width: 100%;
     height: 6px;
-    accent-color: var(--bronze);
+    accent-color: var(--verdigris);
   }
 
   :global(.token-line) {
@@ -752,20 +1143,20 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
 
   :global(.token-chip) {
     display: inline-block;
-    border: 1px solid rgb(78 122 106 / 25%);
+    border: 1px solid rgb(47 211 176 / 46%);
     border-radius: 4px;
-    background: rgb(78 122 106 / 10%);
-    color: var(--verdigris);
+    background: rgb(47 211 176 / 13%);
+    color: var(--lab-teal-text);
     padding: 0.08rem 0.32rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
     font-size: 0.68rem;
     line-height: 1.45;
   }
 
   :global(.token-chip.special) {
-    border-color: rgb(168 123 63 / 36%);
-    background: rgb(168 123 63 / 14%);
-    color: var(--bronze);
+    border-color: rgb(216 176 76 / 58%);
+    background: rgb(216 176 76 / 16%);
+    color: var(--lab-bronze);
   }
 
   :global(.token-chip.pad) {
@@ -776,7 +1167,7 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
   :global(.verdict-row) {
     display: grid;
     gap: 0.55rem;
-    border-bottom: 1px solid rgb(46 44 37 / 10%);
+    border-bottom: 1px solid rgb(58 53 42 / 10%);
     padding-bottom: 0.8rem;
   }
 
@@ -802,8 +1193,8 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
     width: 5.25rem;
     aspect-ratio: 1;
     border-radius: 50%;
-    border: 1px solid rgb(46 44 37 / 14%);
-    box-shadow: inset 0 0 0 0.55rem rgb(255 253 246 / 70%);
+    border: 1px solid rgb(47 211 176 / 40%);
+    box-shadow: 0 0 1.2rem rgb(47 211 176 / 22%), inset 0 0 0 0.55rem rgb(251 248 238 / 82%);
   }
 
   :global(.probability-legend) {
@@ -834,6 +1225,18 @@ ${rows.map((row) => `  [${row.map((value) => digits ? value.toFixed(digits) : St
   :global(.verdict-label) {
     color: var(--verdigris);
     font-size: 0.82rem;
+  }
+
+  @media (max-width: 980px) {
+    .pipeline-body {
+      grid-template-columns: minmax(0, 46rem);
+    }
+
+    .definition-rail {
+      position: static;
+      max-height: none;
+      margin-top: 1rem;
+    }
   }
 
   @media (max-width: 760px) {

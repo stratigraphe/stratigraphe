@@ -1,21 +1,21 @@
 :root {
   color-scheme: light;
-  --stone-0: #ece8dc;
-  --stone-1: #e4dfcf;
-  --stone-2: #c9c6b6;
-  --ink: #2e2c25;
-  --muted: #6d6a5f;
-  --moss: #8e9b87;
-  --verdigris: #4e7a6a;
-  --bronze: #a87b3f;
-  --night: #161813;
-  --night-2: #252a22;
-  --mist: #d9d5c4;
+  --stone-0: #f5f0e1;
+  --stone-1: #ede6d2;
+  --stone-2: #d7ccb2;
+  --ink: #3a352a;
+  --muted: #837b64;
+  --moss: #a7a36f;
+  --verdigris: #17987f;
+  --bronze: #a8842e;
+  --night: #171813;
+  --night-2: #272718;
+  --mist: #e9dfc7;
   --max: 72rem;
   --reading: 42rem;
   --radius: 1.4rem;
   --shadow: 0 1.5rem 5rem rgb(22 24 19 / 14%);
-  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  font-family: "Spectral", Georgia, serif;
   background: var(--stone-0);
   color: var(--ink);
 }
@@ -25,8 +25,8 @@
 html {
   min-height: 100%;
   background:
-    radial-gradient(circle at 15% 8%, rgb(78 122 106 / 18%), transparent 28rem),
-    radial-gradient(circle at 85% 0%, rgb(168 123 63 / 14%), transparent 24rem),
+    radial-gradient(circle at 15% 8%, rgb(47 211 176 / 22%), transparent 28rem),
+    radial-gradient(circle at 85% 0%, rgb(216 176 76 / 22%), transparent 24rem),
     var(--stone-0);
 }
 
@@ -45,8 +45,8 @@ body::before {
   pointer-events: none;
   opacity: .42;
   background-image:
-    linear-gradient(115deg, transparent 0 44%, rgb(46 44 37 / 4%) 45% 46%, transparent 47% 100%),
-    repeating-linear-gradient(0deg, rgb(46 44 37 / 3%) 0 1px, transparent 1px 7px);
+    linear-gradient(115deg, transparent 0 44%, rgb(58 53 42 / 3.5%) 45% 46%, transparent 47% 100%),
+    repeating-linear-gradient(0deg, rgb(58 53 42 / 2.4%) 0 1px, transparent 1px 7px);
   mix-blend-mode: multiply;
 }
 
@@ -54,8 +54,10 @@ a { color: var(--verdigris); text-decoration-thickness: .08em; text-underline-of
 a:hover { color: var(--bronze); }
 
 h1, h2, h3 {
+  font-family: "Cinzel", serif;
+  font-weight: 500;
   line-height: 1.1;
-  letter-spacing: -0.035em;
+  letter-spacing: .02em;
   margin: 0 0 1rem;
 }
 
@@ -66,7 +68,7 @@ h3 { font-size: 1.45rem; margin-top: 2.5rem; }
 p { margin: 0 0 1.25rem; }
 
 code, pre {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
 pre {
@@ -92,7 +94,8 @@ pre {
 
 .brand {
   color: var(--ink);
-  font-weight: 700;
+  font-family: "Cinzel", serif;
+  font-weight: 600;
   text-decoration: none;
   letter-spacing: .02em;
   text-transform: uppercase;
@@ -103,7 +106,9 @@ pre {
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
-  font-size: .92rem;
+  font-family: "Cinzel", serif;
+  font-size: .82rem;
+  letter-spacing: .08em;
 }
 
 .nav a {
@@ -122,17 +127,18 @@ pre {
 
 .eyebrow {
   color: var(--verdigris);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   text-transform: uppercase;
   letter-spacing: .16em;
-  font-size: .78rem;
-  font-weight: 700;
+  font-size: .72rem;
+  font-weight: 500;
   margin-bottom: 1rem;
 }
 
 .lede {
   max-width: 46rem;
   font-size: clamp(1.25rem, 2.4vw, 1.8rem);
-  color: #4f4b41;
+  color: #5b5442;
 }
 
 .panel-grid {

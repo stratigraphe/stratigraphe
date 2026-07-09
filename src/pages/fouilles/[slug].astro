@@ -18,10 +18,40 @@ const isPipelineFouille = entry.id === 'deplier-un-pipeline-transformers';
 
 <BaseLayout title={entry.data.title} description={entry.data.summary}>
   <main class={isPipelineFouille ? 'article article--wide' : 'article'}>
-    <header class="article-header">
+    <header class={isPipelineFouille ? 'article-header article-header--quiet' : 'article-header'}>
+      {isPipelineFouille && (
+        <svg class="anneau-runique" viewBox="0 0 220 220" aria-hidden="true">
+          <g class="rotor" fill="none" stroke="#17987f">
+            <circle cx="110" cy="110" r="100" stroke-width="1" stroke-opacity=".45" stroke-dasharray="2 10" />
+            <circle cx="110" cy="110" r="92" stroke-width="1" stroke-opacity=".2" />
+            <circle cx="110" cy="110" r="92" stroke-width="3" stroke-opacity=".55" stroke-dasharray="30 258" stroke-linecap="round" />
+          </g>
+          <g class="rotor-glyphes" fill="none" stroke="#a8842e" stroke-opacity=".7">
+            <circle cx="110" cy="110" r="78" stroke-width="1" stroke-dasharray="1 5" />
+            <g stroke-width="1.4">
+              <rect x="105.5" y="27.5" width="9" height="9" transform="rotate(45 110 32)" />
+              <rect x="105.5" y="183.5" width="9" height="9" transform="rotate(45 110 188)" />
+              <rect x="27.5" y="105.5" width="9" height="9" transform="rotate(45 32 110)" />
+              <rect x="183.5" y="105.5" width="9" height="9" transform="rotate(45 188 110)" />
+            </g>
+          </g>
+          <g class="rotor-inverse" fill="none" stroke="#d9b04c" stroke-opacity=".8">
+            <circle cx="110" cy="110" r="60" stroke-width="1" stroke-dasharray="20 8 2 8" />
+            <path d="M110 54v-8M110 174v8M54 110h-8M174 110h8" stroke-width="1.2" />
+          </g>
+          <g fill="none" stroke="#17987f">
+            <circle cx="110" cy="110" r="36" stroke-width="1" stroke-opacity=".9" />
+            <circle cx="110" cy="110" r="28" stroke-width="1" stroke-opacity=".35" />
+            <path d="M110 86v15M110 119v15M86 110h15M119 110h15" stroke-width="1.5" />
+            <circle cx="110" cy="110" r="5.5" fill="#2fd3b0" stroke="none">
+              <animate attributeName="opacity" values="0.45;1;0.45" dur="4s" repeatCount="indefinite" />
+            </circle>
+          </g>
+        </svg>
+      )}
       <p class="eyebrow">Fouille</p>
       <h1 class="article-title">{entry.data.title}</h1>
-      <p class="meta">{entry.data.date.toLocaleDateString('fr-FR')} · {entry.data.status}</p>
+      {!isPipelineFouille && <p class="meta">{entry.data.date.toLocaleDateString('fr-FR')} · {entry.data.status}</p>}
       <p>{entry.data.summary}</p>
     </header>
     {isPipelineFouille ? <SentimentPipelineFouille /> : (
@@ -39,6 +69,78 @@ const isPipelineFouille = entry.id === 'deplier-un-pipeline-transformers';
 
   .article--wide .article-header,
   .article--wide .article-content {
-    max-width: var(--reading);
+    max-width: none;
+  }
+
+  .article--wide .article-header--quiet {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100%, 65rem);
+    margin-inline: auto;
+    margin-bottom: 2rem;
+    padding-inline: 0.85rem;
+    text-align: center;
+  }
+
+  .article--wide .article-header--quiet .eyebrow {
+    width: auto;
+    margin: 0 0 1.2rem;
+    color: #17987f;
+    text-align: center;
+    text-shadow: 0 0 0.75rem rgb(47 211 176 / 34%);
+  }
+
+  .article--wide .article-title {
+    width: min(100%, 39rem);
+    color: var(--bronze);
+    font-size: clamp(2.2rem, 4.6vw, 3.2rem);
+    text-align: center;
+    text-shadow: 0 0 1.1rem rgb(216 176 76 / 22%);
+  }
+
+  .article--wide .article-header > p:last-child {
+    width: min(100%, 39rem);
+    max-width: none;
+    margin-inline: auto;
+    color: #837b64;
+    font-size: 1.06rem;
+    font-style: italic;
+    text-align: center;
+    text-shadow: none;
+  }
+
+  .anneau-runique {
+    width: clamp(10rem, 20vw, 14rem);
+    margin: 0 auto 2.4rem;
+    display: block;
+    filter: drop-shadow(0 0 1.6rem rgb(47 211 176 / 22%));
+  }
+
+  .anneau-runique .rotor {
+    transform-origin: 110px 110px;
+    animation: rotation-lente 80s linear infinite;
+  }
+
+  .anneau-runique .rotor-inverse {
+    transform-origin: 110px 110px;
+    animation: rotation-lente 130s linear infinite reverse;
+  }
+
+  .anneau-runique .rotor-glyphes {
+    transform-origin: 110px 110px;
+    animation: rotation-lente 200s linear infinite;
+  }
+
+  @keyframes rotation-lente {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .anneau-runique .rotor,
+    .anneau-runique .rotor-inverse,
+    .anneau-runique .rotor-glyphes {
+      animation: none;
+    }
   }
 </style>
