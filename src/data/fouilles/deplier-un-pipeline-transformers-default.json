@@ -1,0 +1,701 @@
+{
+  "schemaVersion": 2,
+  "defaultCheckpoint": "Xenova/distilbert-base-uncased-finetuned-sst-2-english",
+  "checkpoints": {
+    "Xenova/distilbert-base-uncased-finetuned-sst-2-english": {
+      "title": "DistilBERT SST-2",
+      "meta": "Sentiment · Anglais · 2 classes",
+      "checkpoint": "Xenova/distilbert-base-uncased-finetuned-sst-2-english",
+      "sentences": [
+        "I've been waiting for a HuggingFace course my whole life.",
+        "I hate this so much!"
+      ],
+      "tokens": [
+        [
+          "[CLS]",
+          "i",
+          "'",
+          "ve",
+          "been",
+          "waiting",
+          "for",
+          "a",
+          "hugging",
+          "##face",
+          "course",
+          "my",
+          "whole",
+          "life",
+          ".",
+          "[SEP]"
+        ],
+        [
+          "[CLS]",
+          "i",
+          "hate",
+          "this",
+          "so",
+          "much",
+          "!",
+          "[SEP]",
+          "[PAD]",
+          "[PAD]",
+          "[PAD]",
+          "[PAD]",
+          "[PAD]",
+          "[PAD]",
+          "[PAD]",
+          "[PAD]"
+        ]
+      ],
+      "ids": [
+        [
+          101,
+          1045,
+          1005,
+          2310,
+          2042,
+          3403,
+          2005,
+          1037,
+          17662,
+          12172,
+          2607,
+          2026,
+          2878,
+          2166,
+          1012,
+          102
+        ],
+        [
+          101,
+          1045,
+          5223,
+          2023,
+          2061,
+          2172,
+          999,
+          102,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "attention": [
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "logits": [
+        [
+          -1.552420735359192,
+          1.6195098161697388
+        ],
+        [
+          4.252150058746338,
+          -3.3874287605285645
+        ]
+      ],
+      "probabilities": [
+        [
+          0.04023579734221188,
+          0.9597642026577881
+        ],
+        [
+          0.999519200269192,
+          0.00048079973080799893
+        ]
+      ],
+      "labels": {
+        "0": "NEGATIVE",
+        "1": "POSITIVE"
+      },
+      "verdicts": [
+        {
+          "sentence": "I've been waiting for a HuggingFace course my whole life.",
+          "probabilities": [
+            0.04023579734221188,
+            0.9597642026577881
+          ],
+          "label": "POSITIVE"
+        },
+        {
+          "sentence": "I hate this so much!",
+          "probabilities": [
+            0.999519200269192,
+            0.00048079973080799893
+          ],
+          "label": "NEGATIVE"
+        }
+      ]
+    },
+    "Xenova/twitter-roberta-base-sentiment-latest": {
+      "title": "Twitter RoBERTa",
+      "meta": "Sentiment · Tweets · 3 classes",
+      "checkpoint": "Xenova/twitter-roberta-base-sentiment-latest",
+      "sentences": [
+        "Stuck in traffic again... this city is exhausting 😩",
+        "New update just dropped and it's actually pretty smooth 🔥",
+        "Train at 8:42, coffee first, meeting at 10."
+      ],
+      "tokens": [
+        [
+          "<s>",
+          "St",
+          "uck",
+          "Ġin",
+          "Ġtraffic",
+          "Ġagain",
+          "...",
+          "Ġthis",
+          "Ġcity",
+          "Ġis",
+          "Ġexhausting",
+          "ĠðŁĺ",
+          "©",
+          "</s>",
+          "<pad>"
+        ],
+        [
+          "<s>",
+          "New",
+          "Ġupdate",
+          "Ġjust",
+          "Ġdropped",
+          "Ġand",
+          "Ġit",
+          "'s",
+          "Ġactually",
+          "Ġpretty",
+          "Ġsmooth",
+          "ĠðŁ",
+          "Ķ",
+          "¥",
+          "</s>"
+        ],
+        [
+          "<s>",
+          "Train",
+          "Ġat",
+          "Ġ8",
+          ":",
+          "42",
+          ",",
+          "Ġcoffee",
+          "Ġfirst",
+          ",",
+          "Ġmeeting",
+          "Ġat",
+          "Ġ10",
+          ".",
+          "</s>"
+        ]
+      ],
+      "ids": [
+        [
+          0,
+          5320,
+          5858,
+          11,
+          1703,
+          456,
+          734,
+          42,
+          343,
+          16,
+          29583,
+          17841,
+          15375,
+          2,
+          1
+        ],
+        [
+          0,
+          4030,
+          2935,
+          95,
+          1882,
+          8,
+          24,
+          18,
+          888,
+          1256,
+          6921,
+          8103,
+          10674,
+          8210,
+          2
+        ],
+        [
+          0,
+          40249,
+          23,
+          290,
+          35,
+          3714,
+          6,
+          3895,
+          78,
+          6,
+          529,
+          23,
+          158,
+          4,
+          2
+        ]
+      ],
+      "attention": [
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "logits": [
+        [
+          2.4282515048980713,
+          -0.0988159105181694,
+          -2.377318859100342
+        ],
+        [
+          -2.552004337310791,
+          -0.6723237633705139,
+          3.413668394088745
+        ],
+        [
+          -2.46144437789917,
+          2.381650447845459,
+          -0.11426146328449249
+        ]
+      ],
+      "probabilities": [
+        [
+          0.9190526023124848,
+          0.0734258419589658,
+          0.007521555728549334
+        ],
+        [
+          0.00251656787094511,
+          0.01648707253645375,
+          0.9809963595926012
+        ],
+        [
+          0.007229746761251235,
+          0.9171754966063731,
+          0.07559475663237572
+        ]
+      ],
+      "labels": {
+        "0": "negative",
+        "1": "neutral",
+        "2": "positive"
+      },
+      "verdicts": [
+        {
+          "sentence": "Stuck in traffic again... this city is exhausting 😩",
+          "probabilities": [
+            0.9190526023124848,
+            0.0734258419589658,
+            0.007521555728549334
+          ],
+          "label": "negative"
+        },
+        {
+          "sentence": "New update just dropped and it's actually pretty smooth 🔥",
+          "probabilities": [
+            0.00251656787094511,
+            0.01648707253645375,
+            0.9809963595926012
+          ],
+          "label": "positive"
+        },
+        {
+          "sentence": "Train at 8:42, coffee first, meeting at 10.",
+          "probabilities": [
+            0.007229746761251235,
+            0.9171754966063731,
+            0.07559475663237572
+          ],
+          "label": "neutral"
+        }
+      ]
+    },
+    "Xenova/bert-base-multilingual-uncased-sentiment": {
+      "title": "BERT multilingual",
+      "meta": "Avis · Multilingue · 5 classes",
+      "checkpoint": "Xenova/bert-base-multilingual-uncased-sentiment",
+      "sentences": [
+        "Le produit est arrivé cassé et le support n'a jamais répondu.",
+        "Correct pour le prix, mais la finition laisse à désirer.",
+        "Excellent achat, solide, rapide et très agréable à utiliser."
+      ],
+      "tokens": [
+        [
+          "[CLS]",
+          "le",
+          "produit",
+          "est",
+          "arrive",
+          "cass",
+          "##e",
+          "et",
+          "le",
+          "support",
+          "n",
+          "'",
+          "a",
+          "jamais",
+          "rep",
+          "##ond",
+          "##u",
+          ".",
+          "[SEP]"
+        ],
+        [
+          "[CLS]",
+          "correct",
+          "pour",
+          "le",
+          "prix",
+          ",",
+          "mais",
+          "la",
+          "finit",
+          "##ion",
+          "laisse",
+          "a",
+          "desire",
+          "##r",
+          ".",
+          "[SEP]",
+          "[PAD]",
+          "[PAD]",
+          "[PAD]"
+        ],
+        [
+          "[CLS]",
+          "excellent",
+          "ach",
+          "##at",
+          ",",
+          "solide",
+          ",",
+          "rapide",
+          "et",
+          "tres",
+          "ag",
+          "##rea",
+          "##ble",
+          "a",
+          "utiliser",
+          ".",
+          "[SEP]",
+          "[PAD]",
+          "[PAD]"
+        ]
+      ],
+      "ids": [
+        [
+          101,
+          10130,
+          21275,
+          10182,
+          24261,
+          66703,
+          10111,
+          10137,
+          10130,
+          13016,
+          156,
+          112,
+          143,
+          22021,
+          37090,
+          21510,
+          10136,
+          119,
+          102
+        ],
+        [
+          101,
+          46085,
+          10343,
+          10130,
+          12232,
+          117,
+          10557,
+          10106,
+          46580,
+          11210,
+          36499,
+          143,
+          28542,
+          10131,
+          119,
+          102,
+          0,
+          0,
+          0
+        ],
+        [
+          101,
+          42700,
+          27894,
+          10552,
+          117,
+          78480,
+          117,
+          41311,
+          10137,
+          10860,
+          13353,
+          13480,
+          11522,
+          143,
+          43071,
+          119,
+          102,
+          0,
+          0
+        ]
+      ],
+      "attention": [
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ]
+      ],
+      "logits": [
+        [
+          3.928692102432251,
+          2.451808214187622,
+          0.29269930720329285,
+          -2.412339687347412,
+          -3.2923569679260254
+        ],
+        [
+          -1.885207176208496,
+          0.8164317011833191,
+          2.751868963241577,
+          0.7747859358787537,
+          -1.95981764793396
+        ],
+        [
+          -2.775733232498169,
+          -3.075688123703003,
+          -1.1442686319351196,
+          1.9739820957183838,
+          3.981405019760132
+        ]
+      ],
+      "probabilities": [
+        [
+          0.7954187629525593,
+          0.18163239441114812,
+          0.02096545171619079,
+          0.001401911877862129,
+          0.0005814790422395251
+        ],
+        [
+          0.007442111137102329,
+          0.11091824972119742,
+          0.7683387395519644,
+          0.10639383948649579,
+          0.006907060103240054
+        ],
+        [
+          0.0010177281599584916,
+          0.0007539855752119041,
+          0.005201970257991001,
+          0.11759989907348703,
+          0.8754264169333517
+        ]
+      ],
+      "labels": {
+        "0": "1 star",
+        "1": "2 stars",
+        "2": "3 stars",
+        "3": "4 stars",
+        "4": "5 stars"
+      },
+      "verdicts": [
+        {
+          "sentence": "Le produit est arrivé cassé et le support n'a jamais répondu.",
+          "probabilities": [
+            0.7954187629525593,
+            0.18163239441114812,
+            0.02096545171619079,
+            0.001401911877862129,
+            0.0005814790422395251
+          ],
+          "label": "1 star"
+        },
+        {
+          "sentence": "Correct pour le prix, mais la finition laisse à désirer.",
+          "probabilities": [
+            0.007442111137102329,
+            0.11091824972119742,
+            0.7683387395519644,
+            0.10639383948649579,
+            0.006907060103240054
+          ],
+          "label": "3 stars"
+        },
+        {
+          "sentence": "Excellent achat, solide, rapide et très agréable à utiliser.",
+          "probabilities": [
+            0.0010177281599584916,
+            0.0007539855752119041,
+            0.005201970257991001,
+            0.11759989907348703,
+            0.8754264169333517
+          ],
+          "label": "5 stars"
+        }
+      ]
+    }
+  }
+}

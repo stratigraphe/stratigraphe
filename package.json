@@ -4,9 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "snapshots": "node scripts/generate-sentiment-pipeline-snapshot.mjs",
+    "predev": "npm run snapshots",
     "dev": "astro dev",
+    "prebuild": "npm run snapshots",
     "build": "astro build",
     "preview": "astro preview",
+    "precheck": "npm run snapshots",
     "check": "astro check"
   },
   "dependencies": {
